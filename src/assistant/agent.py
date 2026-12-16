@@ -5,12 +5,16 @@ from __future__ import annotations
 import logging
 
 from assistant.config import MAX_ITERATIONS, MAX_OBSERVATION_CHARS
-from assistant.errors import MaxIterationsError, ToolError
+from assistant.errors import LLMError, MaxIterationsError, ToolError
 from assistant.llm import LLMClient
+from assistant.logtext import clean, safe_log
 from assistant.models import Message, ToolResult, TraceStep
 from assistant.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
+
+_MAX_NAME_LEN = 64
+_MAX_THOUGHT_LOG_CHARS = 200
 
 DEFAULT_SYSTEM_PROMPT = (
     "You are a helpful assistant. Use the provided tools when they help you answer. "
@@ -68,6 +72,26 @@ class Agent:
         self._messages.clear()
         self._trace.clear()
 
+    @staticmethod
+    def _log_step(index: int, thought: str, actions: str) -> None:
+        """Log one react_step line (INFO) and the capped, single-line thought (DEBUG)."""
+        safe_log(
+            logger,
+            logging.INFO,
+            "react_step step=%d thought_chars=%d actions=%s",
+            index,
+            len(thought),
+            actions,
+        )
+        if logger.isEnabledFor(logging.DEBUG):
+            safe_log(
+                logger,
+                logging.DEBUG,
+                "react_thought step=%d text=%s",
+                index,
+                clean(thought, _MAX_THOUGHT_LOG_CHARS),
+            )
+
     def run(self, user_input: str) -> str:
         """Run the ReAct loop until the model answers without tool requests, and return the text.
 
@@ -85,14 +109,25 @@ class Agent:
         try:
             self._messages.append(Message.user(user_input))
             for index in range(1, self._max_iterations + 1):
-                response = self._llm.send(
-                    tuple(self._messages),
-                    tools=self._registry.schemas(),
-                    system=self._system_prompt,
-                )
+                try:
+                    response = self._llm.send(
+                        tuple(self._messages),
+                        tools=self._registry.schemas(),
+                        system=self._system_prompt,
+                    )
+                except LLMError as exc:
+                    safe_log(
+                        logger,
+                        logging.ERROR,
+                        "llm_error step=%d type=%s",
+                        index,
+                        type(exc).__name__,
+                    )
+                    raise
                 if not response.tool_requests:
                     self._messages.append(Message.assistant(response.text))
                     self._trace.append(TraceStep(index, final_answer=response.text))
+                    self._log_step(index, response.text, "final")
                     succeeded = True
                     return response.text
 
@@ -108,9 +143,11 @@ class Agent:
                     original_len = len(content)
                     if original_len > self._max_observation_chars:
                         content = truncate_observation(content, self._max_observation_chars)
-                        logger.warning(
+                        safe_log(
+                            logger,
+                            logging.WARNING,
                             "observation_truncated name=%s original_chars=%d kept_chars=%d",
-                            req.name,
+                            clean(req.name, _MAX_NAME_LEN),
                             original_len,
                             self._max_observation_chars,
                         )
@@ -131,6 +168,11 @@ class Agent:
                         observations=tuple(results),
                     )
                 )
+                action_names = ",".join(
+                    clean(req.name, _MAX_NAME_LEN).replace(",", ";")
+                    for req in response.tool_requests
+                )
+                self._log_step(index, response.text, action_names)
 
             raise MaxIterationsError(
                 f"no final answer after {self._max_iterations} iterations",
