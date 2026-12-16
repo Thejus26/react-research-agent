@@ -28,5 +28,6 @@ Run quality gates:
 ```
 
 ## Notes: what failed / what I learned
-- (fill in as you build)
+- 2026-12-16: First live LLM smoke test (`pytest -q -m live`) against `openai/gpt-oss-120b` passed (2 passed: text response and tool-use request).
+- Live tests: do not run `pytest -m live` with `-l` / `--showlocals`. A failure inside the client would print its locals, including the `Authorization` header and request body.
 
