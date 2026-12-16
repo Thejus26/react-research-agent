@@ -535,7 +535,6 @@ Ordering rules: setup, errors, config and types (Sprint 1) come before anything 
 
 ### Open questions (gaps in the context files)
 
-1. **Which search API?** Listed in `project-overview.md`. Resolved by S2-T4. Affects `.env.example`, `tools/search.py`, cost and rate limits.
 2. **How to limit page content passed to the model?** Also in `project-overview.md`. The plan uses three caps (`MAX_FETCH_BYTES`, the fetch character cap, `MAX_OBSERVATION_CHARS`), but the values are not specified and need tuning in S3-T4, S4-T3 and S5-T5.
 3. **Which LLM provider and model?** `code-build.md` and `llm.py` are provider-neutral and no file chooses one. S2-T1 needs the choice and its tool-use format.
 4. **Reuse of the project 01 loop.** `project-overview.md` says "reusing the loop from project 01", and `01-tool-calling-assistant` is not in this repo. Decide whether to copy its code (faster, but check it against the invariants here) or to rebuild it from the specs (what this roadmap assumes). If copied, S3-T1 to S3-T3 shrink to review and test tasks.

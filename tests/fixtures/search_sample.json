@@ -1,0 +1,33 @@
+{
+  "query": "three largest cities in Kerala",
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "title": "Synthetic sample result A",
+      "url": "https://example.com/sample-a",
+      "content": "Synthetic fixture text for tests only. It names no real facts: first sample snippet.",
+      "score": 0.94,
+      "raw_content": null
+    },
+    {
+      "title": "Synthetic sample result B",
+      "url": "https://example.org/sample-b",
+      "content": "Synthetic fixture text for tests only. It names no real facts: second sample snippet.",
+      "score": 0.88,
+      "raw_content": null
+    },
+    {
+      "title": "Synthetic sample result C",
+      "url": "https://example.net/sample-c",
+      "content": "Synthetic fixture text for tests only. It names no real facts: third sample snippet.",
+      "score": 0.83,
+      "raw_content": null
+    }
+  ],
+  "response_time": 0.0,
+  "usage": {
+    "credits": 1
+  },
+  "request_id": "00000000-0000-0000-0000-000000000000"
+}

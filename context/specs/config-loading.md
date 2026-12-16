@@ -45,7 +45,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings: ...
 ```
 
 ## Behavior / Design Notes
-- **Environment variables** (provider-neutral names): required `LLM_API_KEY`, `MODEL_NAME`. Optional `SEARCH_API_KEY` (name and whether it is required are confirmed in S2-T4). Optional overrides named like the constants: `MAX_ITERATIONS`, `MAX_OBSERVATION_CHARS`, `MAX_PAGE_CHARS`, `MAX_FETCH_BYTES`, `MAX_REDIRECTS`, `MAX_SEARCH_RESULTS`, `LLM_TIMEOUT_SECONDS`, `HTTP_TIMEOUT_SECONDS`.
+- **Provider (chosen in S2-T1)**: Groq, via its OpenAI-compatible Chat Completions API (`docs/tool-use-message-format.md`). `LLM_API_KEY` is a Groq key and `MODEL_NAME` a Groq model id (default suggestion `llama-3.3-70b-versatile`). The endpoint is fixed in `llm.py`, so **no base-URL setting was added** and `Settings` is unchanged.
+- **Environment variables** (provider-neutral names): required `LLM_API_KEY`, `MODEL_NAME`. `SEARCH_API_KEY` is optional in `Settings` at config-load time, and required for live `search` tool execution (Tavily Search API; see `docs/search-api.md`). Optional overrides named like the constants: `MAX_ITERATIONS`, `MAX_OBSERVATION_CHARS`, `MAX_PAGE_CHARS`, `MAX_FETCH_BYTES`, `MAX_REDIRECTS`, `MAX_SEARCH_RESULTS`, `LLM_TIMEOUT_SECONDS`, `HTTP_TIMEOUT_SECONDS`.
 - `load_settings(env=None)` calls `load_dotenv()` (which does not override variables already set) and reads `os.environ`. With an explicit `env` mapping it reads **only** that mapping and never touches `.env`, so tests are hermetic.
 - Blank values count as unset. `SEARCH_API_KEY` blank means `None`.
 - Integer limits must be integers `>= 1`. Timeouts must be numbers `> 0`. A bad value raises `ConfigError` that names the variable but **never prints the value** (it could be a secret typed into the wrong field).

@@ -38,5 +38,5 @@ Give the agent search and fetch tools and have it answer questions that need sev
 `01-tool-calling-assistant` (core tool-calling loop).
 
 ## Open questions
-- Which search API to use?
+- Which search API to use? **Resolved (S2-T4):** Tavily Search API (`docs/search-api.md`).
 - How to limit page content passed back to the model?
