@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from assistant.config import MAX_ITERATIONS
-from assistant.errors import MaxIterationsError
+from assistant.errors import MaxIterationsError, ToolError
 from assistant.llm import LLMClient
 from assistant.models import Message, ToolResult
 from assistant.tools.registry import ToolRegistry
@@ -23,11 +23,15 @@ class Agent:
         registry: ToolRegistry | None = None,
         *,
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+        max_iterations: int = MAX_ITERATIONS,
     ) -> None:
         """Create an agent with an empty history; no registry means no tools."""
+        if max_iterations < 1:
+            raise ValueError("max_iterations must be at least 1")
         self._llm = llm
         self._registry = registry if registry is not None else ToolRegistry()
         self._system_prompt = system_prompt
+        self._max_iterations = max_iterations
         self._messages: list[Message] = []
 
     @property
@@ -42,28 +46,48 @@ class Agent:
     def run(self, user_input: str) -> str:
         """Run the ReAct loop until the model answers without tool requests, and return the text.
 
-        Raises MaxIterationsError after MAX_ITERATIONS model calls without a final answer.
-        ToolError from the registry propagates (S3-T3 turns it into an observation).
+        ToolError from the registry is converted into an error observation for the model.
+        Raises MaxIterationsError after max_iterations model calls without a final answer.
+        Any exception rolls back the conversation history to before this run.
         """
         if not user_input.strip():
             raise ValueError("user_input must not be empty")
 
-        self._messages.append(Message.user(user_input))
-        for _ in range(MAX_ITERATIONS):
-            response = self._llm.send(
-                tuple(self._messages),
-                tools=self._registry.schemas(),
-                system=self._system_prompt,
-            )
-            if not response.tool_requests:
-                self._messages.append(Message.assistant(response.text))
-                return response.text
-
-            self._messages.append(Message.assistant(response.text, response.tool_requests))
-            for req in response.tool_requests:
-                content = self._registry.execute(req.name, req.arguments)
-                self._messages.append(
-                    Message.tool(ToolResult(tool_call_id=req.id, name=req.name, content=content))
+        snapshot = list(self._messages)
+        succeeded = False
+        try:
+            self._messages.append(Message.user(user_input))
+            for _ in range(self._max_iterations):
+                response = self._llm.send(
+                    tuple(self._messages),
+                    tools=self._registry.schemas(),
+                    system=self._system_prompt,
                 )
+                if not response.tool_requests:
+                    self._messages.append(Message.assistant(response.text))
+                    succeeded = True
+                    return response.text
 
-        raise MaxIterationsError(f"no final answer after {MAX_ITERATIONS} iterations")
+                self._messages.append(Message.assistant(response.text, response.tool_requests))
+                for req in response.tool_requests:
+                    try:
+                        content = self._registry.execute(req.name, req.arguments)
+                        is_error = False
+                    except ToolError as exc:
+                        content = f"Error: {exc}"
+                        is_error = True
+                    self._messages.append(
+                        Message.tool(
+                            ToolResult(
+                                tool_call_id=req.id,
+                                name=req.name,
+                                content=content,
+                                is_error=is_error,
+                            )
+                        )
+                    )
+
+            raise MaxIterationsError(f"no final answer after {self._max_iterations} iterations")
+        finally:
+            if not succeeded:
+                self._messages = snapshot

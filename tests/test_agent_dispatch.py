@@ -6,7 +6,7 @@ import pytest
 
 from assistant.agent import Agent
 from assistant.config import MAX_ITERATIONS
-from assistant.errors import MaxIterationsError, UnknownToolError
+from assistant.errors import MaxIterationsError
 from assistant.models import LLMResponse, ToolSchema
 from assistant.tools.registry import ToolRegistry
 from tests.fakes import FakeLLM, assert_history_valid, final_answer, request, tool_call, tool_calls
@@ -167,16 +167,14 @@ def test_max_iterations_raises_after_bounded_calls() -> None:
     )
     agent = Agent(fake, registry)
 
-    with pytest.raises(MaxIterationsError, match=str(MAX_ITERATIONS)):
+    with pytest.raises(MaxIterationsError, match=f"after {MAX_ITERATIONS} iterations"):
         agent.run("loop forever")
 
     assert len(fake.calls) == MAX_ITERATIONS
-    assert_history_valid(agent.history)
+    assert agent.history == ()  # rolled back to the state before run()
 
 
-def test_tool_error_propagates_and_leaves_partial_history() -> None:
-    # S3-T2 behaviour: ToolError is not caught here. S3-T3 will catch it at the dispatch
-    # boundary, return the text as the observation, and keep the history valid.
+def test_tool_error_becomes_observation_and_loop_continues() -> None:
     registry, calls = _make_registry()
     fake = FakeLLM(
         [
@@ -184,13 +182,16 @@ def test_tool_error_propagates_and_leaves_partial_history() -> None:
                 request("echo", {"text": "ok"}, call_id="c1"),
                 request("missing", {}, call_id="c2"),
             ),
+            final_answer("recovered"),
         ]
     )
     agent = Agent(fake, registry)
 
-    with pytest.raises(UnknownToolError, match="missing"):
-        agent.run("go")
+    result = agent.run("go")
 
+    assert result == "recovered"
     assert calls == [("echo", {"text": "ok"})]
-    assert [m.role for m in agent.history] == ["user", "assistant", "tool"]
-    assert len(fake.calls) == 1
+    assert_history_valid(agent.history)
+    assert agent.history[3].tool_result is not None
+    assert agent.history[3].tool_result.is_error is True
+    assert "missing" in agent.history[3].tool_result.content

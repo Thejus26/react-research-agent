@@ -139,15 +139,14 @@ def test_empty_input_on_fresh_agent_leaves_history_empty() -> None:
     assert fake.calls == []
 
 
-def test_llm_error_propagates_and_user_message_stays_in_history() -> None:
-    # S3-T3 (agent-loop-guards) adds a rollback and will intentionally change this assertion.
+def test_llm_error_propagates_and_rolls_back_history() -> None:
     fake = FakeLLM([RuntimeError("boom")])
     agent = Agent(fake)
 
     with pytest.raises(RuntimeError, match="boom"):
         agent.run("hi")
 
-    assert agent.history == (Message.user("hi"),)
+    assert agent.history == ()
 
 
 def test_messages_passed_to_llm_are_a_tuple_snapshot_not_the_live_list() -> None:
