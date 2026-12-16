@@ -78,7 +78,7 @@ from assistant.tools.registry import ToolRegistry
 flowchart TD
     Base["AssistantError (base)"]
     Base --> ToolErr["ToolError<br/>- UnknownToolError<br/>- InvalidArgumentsError<br/>- ToolExecutionError (fetch/search failure, blocked URL, bad content type)"]
-    Base --> LLMErr["LLMError<br/>- APIError / RateLimitError<br/>- TimeoutError"]
+    Base --> LLMErr["LLMError<br/>- APIError / RateLimitError<br/>- LLMTimeoutError"]
     Base --> LoopErr["MaxIterationsError (step limit)"]
     Base --> CfgErr["ConfigError (missing API key, bad env)"]
 ```
