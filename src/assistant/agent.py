@@ -2,16 +2,30 @@
 
 from __future__ import annotations
 
-from assistant.config import MAX_ITERATIONS
+import logging
+
+from assistant.config import MAX_ITERATIONS, MAX_OBSERVATION_CHARS
 from assistant.errors import MaxIterationsError, ToolError
 from assistant.llm import LLMClient
 from assistant.models import Message, ToolResult
 from assistant.tools.registry import ToolRegistry
 
+logger = logging.getLogger(__name__)
+
 DEFAULT_SYSTEM_PROMPT = (
     "You are a helpful assistant. Use the provided tools when they help you answer. "
     "If a tool returns an error, read it and try a different approach or explain the problem."
 )
+
+
+def truncate_observation(text: str, max_chars: int) -> str:
+    """Cap a tool observation to max_chars, appending a truncation marker when cut."""
+    if max_chars < 1:
+        raise ValueError("max_chars must be at least 1")
+    if len(text) <= max_chars:
+        return text
+    dropped = len(text) - max_chars
+    return text[:max_chars].rstrip() + f"... [truncated, {dropped} more characters]"
 
 
 class Agent:
@@ -24,14 +38,18 @@ class Agent:
         *,
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
         max_iterations: int = MAX_ITERATIONS,
+        max_observation_chars: int = MAX_OBSERVATION_CHARS,
     ) -> None:
         """Create an agent with an empty history; no registry means no tools."""
         if max_iterations < 1:
             raise ValueError("max_iterations must be at least 1")
+        if max_observation_chars < 1:
+            raise ValueError("max_observation_chars must be at least 1")
         self._llm = llm
         self._registry = registry if registry is not None else ToolRegistry()
         self._system_prompt = system_prompt
         self._max_iterations = max_iterations
+        self._max_observation_chars = max_observation_chars
         self._messages: list[Message] = []
 
     @property
@@ -76,6 +94,15 @@ class Agent:
                     except ToolError as exc:
                         content = f"Error: {exc}"
                         is_error = True
+                    original_len = len(content)
+                    if original_len > self._max_observation_chars:
+                        content = truncate_observation(content, self._max_observation_chars)
+                        logger.warning(
+                            "observation_truncated name=%s original_chars=%d kept_chars=%d",
+                            req.name,
+                            original_len,
+                            self._max_observation_chars,
+                        )
                     self._messages.append(
                         Message.tool(
                             ToolResult(
