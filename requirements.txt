@@ -1,3 +1,4 @@
 # Runtime dependencies are added as each feature imports them.
 
 python-dotenv==1.2.4
+httpx==0.28.1
