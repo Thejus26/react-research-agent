@@ -9,7 +9,7 @@ import pytest
 
 from assistant.agent import DEFAULT_SYSTEM_PROMPT, Agent
 from assistant.models import LLMResponse, Message, ToolSchema
-from tests.fakes import FakeLLM, final_answer, tool_call
+from tests.fakes import FakeLLM, final_answer
 
 
 class SpyLLM:
@@ -137,16 +137,6 @@ def test_empty_input_on_fresh_agent_leaves_history_empty() -> None:
 
     assert agent.history == ()
     assert fake.calls == []
-
-
-def test_tool_requests_raise_not_implemented_and_append_nothing_more() -> None:
-    fake = FakeLLM([tool_call("search", {"q": "x"}, call_id="c1")])
-    agent = Agent(fake)
-
-    with pytest.raises(NotImplementedError, match="Tool dispatch is added in S3-T2"):
-        agent.run("search x")
-
-    assert agent.history == (Message.user("search x"),)
 
 
 def test_llm_error_propagates_and_user_message_stays_in_history() -> None:
