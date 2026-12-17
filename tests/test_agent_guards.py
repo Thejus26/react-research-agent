@@ -330,3 +330,190 @@ def test_empty_reply_error_propagates_and_history_is_rolled_back() -> None:
         agent.run("question")
     assert agent.history == ()
     assert agent.trace == ()
+
+
+# --- repeat-call guard -------------------------------------------------------------------------
+
+
+def test_identical_call_is_blocked_not_executed_and_loop_continues() -> None:
+    registry, calls = _make_registry()
+    fake = FakeLLM(
+        [
+            tool_calls(request("echo", {"text": "x"}, call_id="c1")),
+            tool_calls(request("echo", {"text": "x"}, call_id="c2")),
+            final_answer("changed approach"),
+        ]
+    )
+    agent = Agent(fake, registry)
+
+    assert agent.run("q") == "changed approach"
+
+    assert calls == ["x"]  # the tool ran once; the repeat never reached it
+    assert_history_valid(agent.history)
+    first = agent.history[2].tool_result
+    repeat = agent.history[4].tool_result
+    assert first is not None
+    assert first.is_error is False
+    assert repeat is not None
+    assert repeat.tool_call_id == "c2"
+    assert repeat.is_error is True
+    assert "already made this exact call" in repeat.content
+
+
+def test_blocked_repeat_is_recorded_in_the_trace() -> None:
+    registry, _ = _make_registry()
+    fake = FakeLLM(
+        [
+            tool_calls(request("echo", {"text": "x"}, call_id="c1")),
+            tool_calls(request("echo", {"text": "x"}, call_id="c2")),
+            final_answer("done"),
+        ]
+    )
+    agent = Agent(fake, registry)
+    agent.run("q")
+
+    assert len(agent.trace) == 3
+    assert agent.trace[1].actions[0].id == "c2"
+    assert agent.trace[1].observations[0].is_error is True
+
+
+def test_argument_key_order_does_not_hide_a_repeat() -> None:
+    calls: list[dict[str, Any]] = []
+    registry = ToolRegistry()
+
+    def two(a: str, b: str) -> str:
+        calls.append({"a": a, "b": b})
+        return "ok"
+
+    registry.register(
+        ToolSchema(
+            name="two",
+            description="Two args.",
+            parameters={
+                "type": "object",
+                "properties": {"a": {"type": "string"}, "b": {"type": "string"}},
+                "required": ["a", "b"],
+            },
+        ),
+        two,
+    )
+    fake = FakeLLM(
+        [
+            tool_calls(request("two", {"a": "1", "b": "2"}, call_id="c1")),
+            tool_calls(request("two", {"b": "2", "a": "1"}, call_id="c2")),
+            final_answer("done"),
+        ]
+    )
+    Agent(fake, registry).run("q")
+    assert len(calls) == 1
+
+
+def test_different_arguments_or_tools_are_not_blocked() -> None:
+    registry, calls = _make_registry()
+    fake = FakeLLM(
+        [
+            tool_calls(
+                request("echo", {"text": "a"}, call_id="c1"),
+                request("echo", {"text": "b"}, call_id="c2"),
+                request("boom", {"text": "a"}, call_id="c3"),
+            ),
+            final_answer("done"),
+        ]
+    )
+    agent = Agent(fake, registry)
+    agent.run("q")
+    assert calls == ["a", "b", "a"]
+    assert_history_valid(agent.history)
+
+
+def test_duplicate_inside_one_turn_runs_once_and_both_get_results() -> None:
+    registry, calls = _make_registry()
+    fake = FakeLLM(
+        [
+            tool_calls(
+                request("echo", {"text": "x"}, call_id="c1"),
+                request("echo", {"text": "x"}, call_id="c2"),
+            ),
+            final_answer("done"),
+        ]
+    )
+    agent = Agent(fake, registry)
+    agent.run("q")
+    assert calls == ["x"]
+    assert_history_valid(agent.history)
+
+
+def test_failed_call_cannot_be_repeated_either() -> None:
+    registry, calls = _make_registry()
+    fake = FakeLLM(
+        [
+            tool_calls(request("boom", {"text": "x"}, call_id="c1")),
+            tool_calls(request("boom", {"text": "x"}, call_id="c2")),
+            final_answer("gave up"),
+        ]
+    )
+    agent = Agent(fake, registry)
+    assert agent.run("q") == "gave up"
+    assert calls == ["x"]
+    assert_history_valid(agent.history)
+
+
+def test_repeat_memory_is_per_run() -> None:
+    registry, calls = _make_registry()
+    fake = FakeLLM(
+        [
+            tool_calls(request("echo", {"text": "x"}, call_id="c1")),
+            final_answer("one"),
+            tool_calls(request("echo", {"text": "x"}, call_id="c2")),
+            final_answer("two"),
+        ]
+    )
+    agent = Agent(fake, registry)
+    agent.run("q1")
+    agent.run("q2")
+    assert calls == ["x", "x"]
+
+
+def test_repeated_non_object_arguments_are_not_tracked() -> None:
+    registry, _ = _make_registry()
+    fake = FakeLLM(
+        [
+            tool_calls(request("echo", "not json", call_id="c1")),
+            tool_calls(request("echo", "not json", call_id="c2")),
+            final_answer("done"),
+        ]
+    )
+    agent = Agent(fake, registry)
+    agent.run("q")
+    for index in (2, 4):
+        result = agent.history[index].tool_result
+        assert result is not None
+        assert "must be a JSON object" in result.content
+
+
+def test_unserialisable_arguments_do_not_crash_the_guard() -> None:
+    registry, _ = _make_registry()
+    fake = FakeLLM(
+        [
+            tool_calls(request("echo", {"text": {1, 2}}, call_id="c1")),
+            final_answer("done"),
+        ]
+    )
+    agent = Agent(fake, registry)
+    assert agent.run("q") == "done"
+    assert_history_valid(agent.history)
+
+
+def test_blocked_repeat_logs_a_warning(caplog: pytest.LogCaptureFixture) -> None:
+    registry, _ = _make_registry()
+    fake = FakeLLM(
+        [
+            tool_calls(request("echo", {"text": "secret-query"}, call_id="c1")),
+            tool_calls(request("echo", {"text": "secret-query"}, call_id="c2")),
+            final_answer("done"),
+        ]
+    )
+    with caplog.at_level("WARNING", logger="assistant.agent"):
+        Agent(fake, registry).run("q")
+    lines = [r.getMessage() for r in caplog.records if "repeat_call_blocked" in r.getMessage()]
+    assert lines == ["repeat_call_blocked name=echo"]

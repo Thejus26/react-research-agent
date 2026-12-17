@@ -1,0 +1,55 @@
+2026-12-17 14:02:42,251 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=1 status=200 duration_ms=766.0
+2026-12-17 14:02:43,252 INFO assistant.tools.search search query_chars=36 results=5 duration_ms=999
+2026-12-17 14:02:43,256 INFO assistant.tools.registry tool_call name=search args=query=<str len=36> duration_ms=1006 ok=True result_chars=2418
+2026-12-17 14:02:43,259 INFO assistant.agent react_step step=1 thought_chars=0 actions=search
+2026-12-17 14:02:44,458 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=3 status=200 duration_ms=1188.0
+2026-12-17 14:02:45,663 INFO assistant.tools.search search query_chars=31 results=5 duration_ms=1201
+2026-12-17 14:02:45,671 INFO assistant.tools.registry tool_call name=search args=query=<str len=31> duration_ms=1209 ok=True result_chars=2345
+2026-12-17 14:02:45,671 INFO assistant.agent react_step step=2 thought_chars=0 actions=search
+2026-12-17 14:02:46,269 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=5 status=200 duration_ms=593.0
+2026-12-17 14:02:47,904 INFO assistant.tools.search search query_chars=31 results=5 duration_ms=1634
+2026-12-17 14:02:47,906 INFO assistant.tools.registry tool_call name=search args=query=<str len=31> duration_ms=1637 ok=True result_chars=2327
+2026-12-17 14:02:47,906 INFO assistant.agent react_step step=3 thought_chars=0 actions=search
+2026-12-17 14:02:48,616 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=7 status=200 duration_ms=719.0
+2026-12-17 14:02:48,970 INFO assistant.tools.search search query_chars=33 results=5 duration_ms=355
+2026-12-17 14:02:48,982 INFO assistant.tools.registry tool_call name=search args=query=<str len=33> duration_ms=365 ok=True result_chars=2345
+2026-12-17 14:02:48,982 INFO assistant.agent react_step step=4 thought_chars=0 actions=search
+2026-12-17 14:02:49,135 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=9 status=429 duration_ms=156.0
+2026-12-17 14:02:49,135 WARNING assistant.llm llm_retry attempt=1 error=RateLimitError delay_s=6.0
+2026-12-17 14:02:56,014 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=9 status=200 duration_ms=875.0
+2026-12-17 14:02:57,039 INFO assistant.tools.search search query_chars=18 results=5 duration_ms=1024
+2026-12-17 14:02:57,043 INFO assistant.tools.registry tool_call name=search args=query=<str len=18> duration_ms=1029 ok=True result_chars=2673
+2026-12-17 14:02:57,043 INFO assistant.agent react_step step=5 thought_chars=0 actions=search
+2026-12-17 14:02:57,180 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=11 status=429 duration_ms=140.0
+2026-12-17 14:02:57,180 WARNING assistant.llm llm_retry attempt=1 error=RateLimitError delay_s=29.0
+2026-12-17 14:03:26,899 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=11 status=429 duration_ms=719.0
+2026-12-17 14:03:26,899 WARNING assistant.llm llm_retry attempt=2 error=RateLimitError delay_s=2.0
+2026-12-17 14:03:29,612 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=11 status=200 duration_ms=703.0
+2026-12-17 14:03:30,536 INFO assistant.tools.search search query_chars=35 results=5 duration_ms=923
+2026-12-17 14:03:30,541 INFO assistant.tools.registry tool_call name=search args=query=<str len=35> duration_ms=928 ok=True result_chars=2327
+2026-12-17 14:03:30,541 INFO assistant.agent react_step step=6 thought_chars=0 actions=search
+2026-12-17 14:03:30,760 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=13 status=429 duration_ms=218.0
+2026-12-17 14:03:30,760 WARNING assistant.llm llm_retry attempt=1 error=RateLimitError delay_s=33.0
+2026-12-17 14:04:06,383 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=13 status=200 duration_ms=2625.0
+2026-12-17 14:04:08,458 INFO assistant.tools.search search query_chars=32 results=5 duration_ms=2075
+2026-12-17 14:04:08,462 INFO assistant.tools.registry tool_call name=search args=query=<str len=32> duration_ms=2079 ok=True result_chars=2231
+2026-12-17 14:04:08,462 INFO assistant.agent react_step step=7 thought_chars=0 actions=search
+2026-12-17 14:04:09,102 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=15 status=429 duration_ms=641.0
+2026-12-17 14:04:09,103 WARNING assistant.llm llm_retry attempt=1 error=RateLimitError delay_s=36.0
+2026-12-17 14:04:54,215 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=15 status=200 duration_ms=9109.0
+2026-12-17 14:04:55,215 INFO assistant.tools.search search query_chars=40 results=5 duration_ms=1001
+2026-12-17 14:04:55,221 INFO assistant.tools.registry tool_call name=search args=query=<str len=40> duration_ms=1005 ok=True result_chars=2348
+2026-12-17 14:04:55,221 INFO assistant.agent react_step step=8 thought_chars=0 actions=search
+2026-12-17 14:04:55,298 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=17 status=429 duration_ms=79.0
+2026-12-17 14:04:55,298 WARNING assistant.llm llm_retry attempt=1 error=RateLimitError delay_s=35.0
+2026-12-17 14:05:34,100 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=17 status=200 duration_ms=3812.0
+2026-12-17 14:05:35,635 INFO assistant.tools.search search query_chars=26 results=5 duration_ms=1534
+2026-12-17 14:05:35,643 INFO assistant.tools.registry tool_call name=search args=query=<str len=26> duration_ms=1542 ok=True result_chars=2306
+2026-12-17 14:05:35,643 INFO assistant.agent react_step step=9 thought_chars=0 actions=search
+2026-12-17 14:05:35,726 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=19 status=429 duration_ms=94.0
+2026-12-17 14:05:35,726 WARNING assistant.llm llm_retry attempt=1 error=RateLimitError delay_s=38.0
+2026-12-17 14:06:14,625 INFO assistant.llm llm_request model=openai/gpt-oss-120b messages=19 status=200 duration_ms=891.0
+2026-12-17 14:06:16,112 INFO assistant.tools.search search query_chars=22 results=5 duration_ms=1484
+2026-12-17 14:06:16,117 INFO assistant.tools.registry tool_call name=search args=query=<str len=22> duration_ms=1489 ok=True result_chars=2324
+2026-12-17 14:06:16,117 INFO assistant.agent react_step step=10 thought_chars=0 actions=search
+Error: step limit reached (10 steps).

@@ -482,3 +482,66 @@ def test_importing_modules_does_not_configure_logging() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+# --- failure reason in the tool_call warning ---------------------------------------------------
+
+
+def test_tool_error_reason_is_logged_so_a_403_differs_from_a_timeout(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    registry = ToolRegistry()
+
+    def forbidden(text: str) -> str:
+        raise ToolExecutionError("fetch failed: HTTP 403")
+
+    def slow(text: str) -> str:
+        raise ToolExecutionError("fetch failed: timed out")
+
+    registry.register(_echo_schema("forbidden"), forbidden)
+    registry.register(_echo_schema("slow"), slow)
+
+    for name in ("forbidden", "slow"):
+        with pytest.raises(ToolExecutionError):
+            registry.execute(name, {"text": "x"})
+
+    messages = [r.getMessage() for r in _tool_lines(caplog)]
+    assert "error=ToolExecutionError reason=fetch failed: HTTP 403" in messages[0]
+    assert "error=ToolExecutionError reason=fetch failed: timed out" in messages[1]
+
+
+def test_reason_for_non_tool_errors_stays_hidden_and_success_has_no_reason(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    registry = ToolRegistry()
+
+    def boom(text: str) -> str:
+        raise RuntimeError("secret-internal-failure-detail")
+
+    registry.register(_echo_schema(), boom)
+    registry.register(_echo_schema("fine"), lambda text: text)
+
+    with pytest.raises(ToolExecutionError):
+        registry.execute("echo", {"text": "x"})
+    registry.execute("fine", {"text": "x"})
+
+    failed, ok = [r.getMessage() for r in _tool_lines(caplog)]
+    assert "secret-internal-failure-detail" not in failed
+    assert "reason=tool 'echo' failed: RuntimeError" in failed
+    assert "reason=" not in ok
+
+
+def test_reason_is_single_line_and_capped(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.DEBUG)
+    registry = ToolRegistry()
+    registry.register(_echo_schema(), lambda text: text)
+
+    with pytest.raises(UnknownToolError):
+        registry.execute("bad\nname" + "x" * 500, {})
+
+    (line,) = _tool_lines(caplog)
+    message = line.getMessage()
+    assert "\n" not in message
+    assert len(message.split("reason=", 1)[1]) <= 130

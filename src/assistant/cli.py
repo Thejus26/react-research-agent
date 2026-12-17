@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -20,6 +21,14 @@ from assistant.trace import render_trace, save_trace
 # Third-party loggers that would otherwise write full request URLs (including model-chosen
 # query strings) at INFO/DEBUG.
 _QUIET_LOGGERS = ("httpx", "httpcore")
+
+# Some models emit citation markers such as 【1†L13-L20】 that mean nothing to a reader.
+_CITATION_MARKER = re.compile(r"[ \t]*【[^】\n]{0,80}】")
+
+
+def _strip_citation_markers(text: str) -> str:
+    """Remove 【...】 citation markers from the text shown to the user (the trace stays raw)."""
+    return _CITATION_MARKER.sub("", text)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -131,7 +140,7 @@ def _ask(
         _emit_trace(agent.trace, question=question, show_trace=show_trace, save_path=save_path)
         return 1
 
-    print(answer)
+    print(_strip_citation_markers(answer))
     return _emit_trace(agent.trace, question=question, show_trace=show_trace, save_path=save_path)
 
 

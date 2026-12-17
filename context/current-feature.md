@@ -1,13 +1,20 @@
 # Current Feature
 
 ## Status
-Not Started
+In Progress (code done, 4 gates green, 630 tests; not committed; live check showed the give-up problem is not solved, see `docs/trace-review.md` follow-up 6)
 
 ## Goals
-<!-- Measurable criteria and deliverables for the active feature. -->
+Branch `fix/repeat-calls-and-prompt`. Follow-ups from `docs/trace-review.md` plus two live-run observations (stock-price and moon-distance questions):
+- Tool-call WARNING log line carries the failure reason (for example `fetch failed: HTTP 403`), not only the exception class.
+- System prompt: copy URLs from search results exactly (never build one), answer from snippets when they already contain the answer, stop and report after a few fruitless searches, cite pages as plain URLs without citation markers.
+- Repeat-call guard: the same tool with the same arguments twice in one run is not executed again; the model gets an error observation telling it to change approach (history stays valid).
+- CLI strips `【...】` citation markers from the printed answer (the trace keeps the raw text).
+- All four quality gates pass; no real LLM or network in tests.
 
 ## Notes
-<!-- Design constraints, module boundaries, API behavior, or tool-schema requirements. -->
+- Failure reasons come from our own fixed messages in `fetch.py` / `search.py`, so they hold no secrets; they still go through `clean` and `safe_log`.
+- The repeat guard lives in `Agent.run` (per-run state), not in the registry, because "same call in the same run" is loop knowledge.
+- Out of scope: separate reasoning field (needs the provider response shape confirmed live), CI, new live traces.
 
 ## History
 <!-- Append-only. Keep the 3-5 most recent completed features here; archive older ones to context/feature-history.md. -->

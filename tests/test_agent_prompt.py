@@ -39,3 +39,12 @@ def test_default_system_prompt_has_no_secrets_unsafe_calls_or_model_names() -> N
 
 def test_default_system_prompt_is_compact() -> None:
     assert len(DEFAULT_SYSTEM_PROMPT) < 2000
+
+
+def test_default_system_prompt_covers_observed_failure_modes() -> None:
+    lowered = DEFAULT_SYSTEM_PROMPT.lower()
+    assert "never build or" in lowered  # no invented URLs
+    assert "snippets already answer" in lowered  # answer from snippets, skip needless fetches
+    assert "identical call" in lowered  # no repeated calls
+    assert "stop and say what you could not find" in lowered  # give up cleanly
+    assert "no citation markers" in lowered  # plain URLs only

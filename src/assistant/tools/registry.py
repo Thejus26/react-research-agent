@@ -27,6 +27,7 @@ logger = logging.getLogger(__name__)
 _MAX_KEY_LEN = 20
 _MAX_NAME_LEN = 64
 _MAX_URL_LEN = 60
+_MAX_REASON_LEN = 120
 
 
 def _summarize_url(value: str) -> str | None:
@@ -80,7 +81,13 @@ def _summarize_arguments(arguments: Any, max_len: int = 80) -> str:
 
 
 def _log_tool_call(
-    name: str, arguments: Any, started: float, *, result_chars: int, error: str | None
+    name: str,
+    arguments: Any,
+    started: float,
+    *,
+    result_chars: int,
+    error: str | None,
+    reason: str | None = None,
 ) -> None:
     """Write the tool_call line (INFO on success, WARNING on failure) without ever raising."""
     level = logging.INFO if error is None else logging.WARNING
@@ -106,11 +113,12 @@ def _log_tool_call(
         safe_log(
             logger,
             level,
-            "tool_call name=%s args=%s duration_ms=%.0f ok=False result_chars=0 error=%s",
+            "tool_call name=%s args=%s duration_ms=%.0f ok=False result_chars=0 error=%s reason=%s",
             safe_name,
             args,
             duration_ms,
             error,
+            clean(reason, _MAX_REASON_LEN) if reason else "none",
         )
 
 
@@ -192,7 +200,17 @@ class ToolRegistry:
         try:
             result = self._invoke(name, arguments)
         except Exception as exc:
-            _log_tool_call(name, arguments, started, result_chars=0, error=type(exc).__name__)
+            # ToolError messages are built by this project and never echo argument values, so
+            # the text is safe to log; it is what tells a 403 from a timeout in the log.
+            reason = str(exc) if isinstance(exc, ToolError) else None
+            _log_tool_call(
+                name,
+                arguments,
+                started,
+                result_chars=0,
+                error=type(exc).__name__,
+                reason=reason,
+            )
             raise
         _log_tool_call(name, arguments, started, result_chars=len(result), error=None)
         return result

@@ -1,0 +1,81 @@
+Question: What is the annual rainfall recorded at the Munnar Ridge Station?
+
+Step 1
+Thought: (none)
+Action: search(query='Munnar Ridge Station annual rainfall')
+Observation: 1. Munnar Climate by Month — Weather Guide & Travel Tips
+       https://www.munnartouristplaces.com/munnar-weather.php
+       # Munnar Weather — Monthly Averages, Best Time to Visit & Packing Tips ## Quick Climate Snapshot Munnar is a high-range hill station in Kerala (elevation ~1500–1700m). Expect cool mornings, frequent mist and heavy monsoon rains between June and September. Winter (Nov–Feb) is popular for clear skies... [truncated, 1080 more characters]
+    2. Munnar in June 2026, 14–22°C — Avoid this ... [shown 500 of 2418 characters]
+
+Step 2
+Thought: (none)
+Action: search(query='"Munnar Ridge" station rainfall')
+Observation: 1. Munnar – UPASI Tea Research Foundation
+       https://www.upasitearesearch.org/munnar
+       # Munnar On the northern edge of High Range (Top Station), the average rainfall is in the region of 1,300 mm, whereas in the western end, the average rainfall is about 7,000 mm. Unusual variation in rainfall may be attributed to the peculiar configuration of the land and numerous parallel spots acro... [truncated, 198 more characters]
+    2. Munnar July Weather, Average Temperature (Kerala, India) - Weather Spark... [shown 500 of 2345 characters]
+
+Step 3
+Thought: (none)
+Action: search(query='"Munnar Ridge" rainfall station')
+Observation: 1. Two major landslips hit Munnar in Idukki; one dies - The Hindu
+       https://www.thehindu.com/news/national/kerala/two-major-landslips-hit-munnar-in-idukki-one-dies/article69861141.ece
+       According to the Revenue Department officials, the Munnar hill station has witnessed hefty rainfall for the past several days. According to the Idukki district administration, Munnar, including Devikulam Thaluk, has received 150 mm of rainfall over the past 24 hours. The Idukki district administrati... [truncat... [shown 500 of 2327 characters]
+
+Step 4
+Thought: (none)
+Action: search(query='"Munnar Ridge" "Station" rainfall')
+Observation: 1. Munnar – UPASI Tea Research Foundation
+       https://www.upasitearesearch.org/munnar
+       # Munnar On the northern edge of High Range (Top Station), the average rainfall is in the region of 1,300 mm, whereas in the western end, the average rainfall is about 7,000 mm. Unusual variation in rainfall may be attributed to the peculiar configuration of the land and numerous parallel spots acro... [truncated, 198 more characters]
+    2. Munnar July Weather, Average Temperature (Kerala, India) - Weather Spark... [shown 500 of 2345 characters]
+
+Step 5
+Thought: (none)
+Action: search(query='"Munnar Ridge" IMD')
+Observation: 1. Wrapped in fog, Kerala's Munnar woos travel buffs
+       https://www.newindianexpress.com/states/kerala/2023/Jan/14/wrapped-in-fog-keralas-munnar-woos-travel-buffs-2537853.html
+       # Wrapped in fog, Kerala's Munnar woos travel buffs A senior IMD official, however, said though mercury is falling in Munnar, there is no official confirmation that it has dropped to sub-zero level. IMD has no manual observatory in the region and as per the figures of the automatic weather station,... [truncated, 151 mo... [shown 500 of 2673 characters]
+
+Step 6
+Thought: (none)
+Action: search(query='"Munnar Ridge" "rainfall" "station"')
+Observation: 1. Two major landslips hit Munnar in Idukki; one dies - The Hindu
+       https://www.thehindu.com/news/national/kerala/two-major-landslips-hit-munnar-in-idukki-one-dies/article69861141.ece
+       According to the Revenue Department officials, the Munnar hill station has witnessed hefty rainfall for the past several days. According to the Idukki district administration, Munnar, including Devikulam Thaluk, has received 150 mm of rainfall over the past 24 hours. The Idukki district administrati... [truncat... [shown 500 of 2327 characters]
+
+Step 7
+Thought: (none)
+Action: search(query='"Munnar Ridge" "weather station"')
+Observation: 1. Munnar weather forecast live: 5-day outlook | Kerala
+       https://www.weather2travel.com/kerala/munnar/forecast
+       # Munnar weather live forecast ## Munnar weather forecast by day #### Munnar weather for Wednesday 16th December 2026 Expect broken clouds in Munnar, Kerala with a maximum temperature of 23°C, maximum UV of 10 (Very High) and 6 hours of bright sunshine. There are 0 mm of rainfall expected and a ligh... [truncated, 712 more characters]
+    2. Munnar, Kerala Weather Forecast | WindBorne ... [shown 500 of 2231 characters]
+
+Step 8
+Thought: (none)
+Action: search(query='"Munnar Ridge" "Station" "rainfall" "mm"')
+Observation: 1. Munnar in June 2026, 14–22°C — Avoid this month | NakshIQ
+       https://www.nakshiq.com/en/destination/munnar/june
+       # Munnarin June The 1600m hill station receives 800-1000mm of rainfall through the month — part of Munnar's extraordinary 4,000-6,000mm annual total, among the highest in South India. Daytime 16-22C feels mild but constant rain and 95 percent humidity make outdoor activity miserable.
+    2. Two major landslips hit Munnar in Idukki; one dies - The Hindu
+       https://www.thehindu.com/new... [shown 500 of 2348 characters]
+
+Step 9
+Thought: (none)
+Action: search(query='"Munnar Ridge" rain gauge"')
+Observation: 1. Rainfall intensity characteristics at coastal and high altitude stations in Kerala
+       https://www.ias.ac.in/article/fulltext/jess/116/05/0451-0463
+       # Rainfall intensity characteristics at coastal and high altitude stations in Kerala ## V Sasi Kumar et al E), Kochi (9.58 ◦ N, 76.17 ◦ E) and Munnar (10.1 ◦ N, [...] ## 2. Comparison between disdrometer and manual rain gauge The company recommends keeping the sensor at the surface level to reduce t... [truncated, 827 more characters]
+    2. NCESS |... [shown 500 of 2306 characters]
+
+Step 10
+Thought: (none)
+Action: search(query='"Munnar Ridge" station')
+Observation: 1. MUNNAR TOP STATION 💚 | Kerala Tamilnadu Border | Munnar Tourist places
+       https://www.youtube.com/watch?v=KZEPqok52Uw
+       # MUNNAR TOP STATION 💚 / Kerala Tamilnadu Border / Munnar Tourist places ## Channel: Experience of Explorers 4.09K subscribers 42 likes ### Description 3,362 views Posted: 2024-04-06 Hello guys👋🏻 Welcome back to our Experience of Explorers Channel. 🌍 In this video we are going to see Munnar Top Stat... [truncated, 929 more characters]
+    2. Top Station Munnar - Steps Together ... [shown 500 of 2324 characters]
+
+(stopped: no final answer)

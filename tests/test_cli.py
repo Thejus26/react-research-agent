@@ -550,3 +550,25 @@ def test_print_appears_only_in_cli_module() -> None:
 def test_cli_registered_as_module_entry_point() -> None:
     main_module = Path(__file__).resolve().parent.parent / "src" / "assistant" / "__main__.py"
     assert "raise SystemExit(main())" in main_module.read_text(encoding="utf-8")
+
+
+# --- citation markers ------------------------------------------------------------------------
+
+
+def test_citation_markers_are_stripped_from_the_answer_but_kept_in_the_trace(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    raw = "The Moon is 384,400 km away 【1†L13-L20】 on average.【2†L1-L2】"
+    fake = FakeLLM([final_answer(raw)])
+    code = main(["how far is the moon", "--trace"], llm=fake, registry=ToolRegistry())
+
+    captured = capsys.readouterr()
+    assert code == 0
+    assert captured.out == "The Moon is 384,400 km away on average.\n"
+    assert "【1†L13-L20】" in captured.err
+
+
+def test_answer_without_markers_is_unchanged(capsys: pytest.CaptureFixture[str]) -> None:
+    fake = FakeLLM([final_answer("Use [1] and (a) as written.")])
+    main(["q"], llm=fake, registry=ToolRegistry())
+    assert capsys.readouterr().out == "Use [1] and (a) as written.\n"
