@@ -8,7 +8,6 @@ from typing import Any
 
 import httpx
 
-from assistant.config import HTTP_TIMEOUT_SECONDS
 from assistant.errors import ToolExecutionError
 from assistant.logtext import safe_log
 from assistant.models import ToolSchema
@@ -129,6 +128,8 @@ def make_search_tool(
 ) -> ToolFunction:
     """Build a ``search(query)`` tool bound to ``client`` and ``api_key``.
 
+    Request timeouts come from ``client``; configure it with the desired timeout.
+
     A missing key does not fail here (startup validation lives in the default registry);
     the returned tool raises ``ToolExecutionError`` before sending any request.
 
@@ -157,12 +158,8 @@ def make_search_tool(
         }
 
         try:
-            resp = client.post(
-                _SEARCH_ENDPOINT,
-                headers=headers,
-                json=body,
-                timeout=HTTP_TIMEOUT_SECONDS,
-            )
+            # No per-request timeout: the caller's client carries it.
+            resp = client.post(_SEARCH_ENDPOINT, headers=headers, json=body)
         except httpx.TimeoutException as exc:
             raise ToolExecutionError("search failed: timed out") from exc
         except httpx.HTTPError as exc:
