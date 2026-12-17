@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import re
 import time
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol
@@ -12,7 +13,7 @@ from typing import Any, Protocol
 import httpx
 
 from assistant.config import Settings
-from assistant.errors import APIError, LLMError, LLMTimeoutError, RateLimitError
+from assistant.errors import APIError, EmptyReplyError, LLMError, LLMTimeoutError, RateLimitError
 from assistant.models import LLMResponse, Message, ToolRequest, ToolSchema
 
 logger = logging.getLogger(__name__)
@@ -120,6 +121,16 @@ def _parse_text(raw_content: Any, status_code: int) -> str:
     raise _malformed(status_code)
 
 
+_SAFE_TOKEN = re.compile(r"[A-Za-z0-9_-]{1,32}")
+
+
+def _safe_token(value: str | None) -> str:
+    """Return a short identifier-like value for logging, or a placeholder."""
+    if value is not None and _SAFE_TOKEN.fullmatch(value):
+        return value
+    return "none" if value is None else "unrecognised"
+
+
 def _parse_response(data: Any, status_code: int = 200) -> LLMResponse:
     """Parse a Groq Chat Completions JSON payload into an LLMResponse."""
     if not isinstance(data, dict):
@@ -164,6 +175,12 @@ def _parse_response(data: Any, status_code: int = 200) -> LLMResponse:
     stop_reason = choice.get("finish_reason")
     if stop_reason is not None and not isinstance(stop_reason, str):
         stop_reason = None
+
+    if not tool_requests and not text.strip():
+        # No text and no tool call is not a final answer. Raise so the retry wrapper can try
+        # again; if it keeps happening the caller gets an error instead of a silent empty answer.
+        logger.warning("llm_empty_reply finish_reason=%s", _safe_token(stop_reason))
+        raise EmptyReplyError("model returned neither text nor a tool call")
 
     return LLMResponse(
         text=text,
@@ -261,7 +278,7 @@ def _parse_retry_after(value: str | None) -> float | None:
 
 def _is_retryable(exc: LLMError) -> bool:
     """Return True if the exception represents a transient failure worth retrying."""
-    if isinstance(exc, (RateLimitError, LLMTimeoutError)):
+    if isinstance(exc, (RateLimitError, LLMTimeoutError, EmptyReplyError)):
         return True
     if isinstance(exc, APIError):
         return exc.status_code is None or exc.status_code >= 500

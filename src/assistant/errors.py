@@ -44,6 +44,10 @@ class RateLimitError(LLMError):
         self.retry_after: float | None = retry_after
 
 
+class EmptyReplyError(LLMError):
+    """Raised when the model replies with neither text nor a tool call."""
+
+
 class LLMTimeoutError(LLMError):
     """Raised when an LLM API request times out."""
 

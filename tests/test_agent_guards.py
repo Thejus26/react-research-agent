@@ -10,6 +10,7 @@ from assistant.agent import Agent
 from assistant.errors import (
     APIError,
     ConfigError,
+    EmptyReplyError,
     LLMTimeoutError,
     MaxIterationsError,
     RateLimitError,
@@ -321,3 +322,11 @@ def test_after_max_iterations_history_is_valid_and_agent_can_continue() -> None:
 def test_invalid_max_iterations_raises_value_error(bad_limit: int) -> None:
     with pytest.raises(ValueError, match="max_iterations"):
         Agent(FakeLLM([]), max_iterations=bad_limit)
+
+
+def test_empty_reply_error_propagates_and_history_is_rolled_back() -> None:
+    agent = Agent(FakeLLM([EmptyReplyError("empty")]), ToolRegistry())
+    with pytest.raises(EmptyReplyError):
+        agent.run("question")
+    assert agent.history == ()
+    assert agent.trace == ()

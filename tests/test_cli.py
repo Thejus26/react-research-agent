@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 
 from assistant.cli import main
-from assistant.errors import APIError
+from assistant.errors import APIError, EmptyReplyError
 from assistant.models import ToolSchema
 from assistant.tools.registry import ToolRegistry
 from tests.fakes import FakeLLM, final_answer, tool_call
@@ -220,6 +220,19 @@ def test_save_trace_in_interactive_mode_is_a_usage_error(
 
 
 # --- error mapping ---------------------------------------------------------------------------
+
+
+def test_empty_reply_returns_1_with_a_message_not_a_silent_success(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    fake = FakeLLM([EmptyReplyError("model returned neither text nor a tool call")])
+    code = main(["hello"], llm=fake, registry=ToolRegistry())
+
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out == ""
+    assert "EmptyReplyError" in captured.err
+    assert "Traceback" not in captured.err
 
 
 def test_api_error_returns_1_without_traceback_or_secret(

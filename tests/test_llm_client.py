@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from assistant.config import Settings
-from assistant.errors import APIError, LLMTimeoutError, RateLimitError
+from assistant.errors import APIError, EmptyReplyError, LLMTimeoutError, RateLimitError
 from assistant.llm import (
     MAX_RATE_LIMIT_WAIT_SECONDS,
     GroqClient,
@@ -543,3 +543,76 @@ def test_retry_log_shows_delay_but_not_header_text(caplog: pytest.LogCaptureFixt
     RetryingLLMClient(fake, sleep=lambda _: None).send([Message.user("Hi")])
     messages = [r.getMessage() for r in caplog.records]
     assert messages == ["llm_retry attempt=1 error=RateLimitError delay_s=12.0"]
+
+
+@pytest.mark.parametrize("content", ["", None, "   \n\t ", []])
+def test_reply_with_no_text_and_no_tool_call_raises_empty_reply_error(content: object) -> None:
+    http = make_client({("POST", _URL): httpx.Response(200, json=_groq_reply(content=content))})  # type: ignore[arg-type]
+    client = GroqClient(_settings(), client=http)
+    with pytest.raises(EmptyReplyError):
+        client.send([Message.user("Hi")])
+
+
+def test_empty_tool_calls_list_with_no_text_is_still_empty() -> None:
+    reply = _groq_reply(content="", tool_calls=[])
+    http = make_client({("POST", _URL): httpx.Response(200, json=reply)})
+    with pytest.raises(EmptyReplyError):
+        GroqClient(_settings(), client=http).send([Message.user("Hi")])
+
+
+def test_tool_call_with_empty_text_is_not_an_empty_reply() -> None:
+    reply = _groq_reply(
+        content="",
+        tool_calls=[
+            {
+                "id": "call_a",
+                "type": "function",
+                "function": {"name": "search", "arguments": '{"q": "x"}'},
+            }
+        ],
+        finish_reason="tool_calls",
+    )
+    http = make_client({("POST", _URL): httpx.Response(200, json=reply)})
+    resp = GroqClient(_settings(), client=http).send([Message.user("Hi")])
+    assert resp.text == ""
+    assert len(resp.tool_requests) == 1
+
+
+@pytest.mark.parametrize(
+    ("finish_reason", "logged"),
+    [("length", "length"), ("stop", "stop"), ("secret key sk-12345\nINJECT", "unrecognised")],
+)
+def test_empty_reply_logs_only_a_safe_finish_reason(
+    caplog: pytest.LogCaptureFixture, finish_reason: str, logged: str
+) -> None:
+    caplog.set_level(logging.WARNING)
+    reply = _groq_reply(content="", finish_reason=finish_reason)
+    http = make_client({("POST", _URL): httpx.Response(200, json=reply)})
+    with pytest.raises(EmptyReplyError):
+        GroqClient(_settings(), client=http).send([Message.user("Hi")])
+    messages = [r.getMessage() for r in caplog.records]
+    assert messages == [f"llm_empty_reply finish_reason={logged}"]
+
+
+def test_retrying_client_retries_an_empty_reply_then_succeeds() -> None:
+    delays: list[float] = []
+    fake = FakeLLM([EmptyReplyError("empty"), LLMResponse(text="Answer")])
+    client = RetryingLLMClient(fake, backoff_seconds=1.0, sleep=delays.append)
+    assert client.send([Message.user("Hi")]).text == "Answer"
+    assert delays == [1.0]
+
+
+def test_retrying_client_gives_up_on_repeated_empty_replies() -> None:
+    calls: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(200, json=_groq_reply(content=""))
+
+    delays: list[float] = []
+    http = make_client({("POST", _URL): handler})
+    client = RetryingLLMClient(GroqClient(_settings(), client=http), sleep=delays.append)
+    with pytest.raises(EmptyReplyError):
+        client.send([Message.user("Hi")])
+    assert len(calls) == 3
+    assert delays == [1.0, 2.0]
