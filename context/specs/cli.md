@@ -69,3 +69,11 @@ Streaming output, a TUI, colors, config files, and a `--model` override (use `.e
 ## Deviations (fill in after implementation)
 | ID | Spec said | What was done | Why |
 |---|---|---|---|
+| D1 | `--save-trace PATH` works in every mode | Interactive mode (no question) rejects `--save-trace` with exit 2; `--trace` still works there | Every question would save to the same path and the second would hit the no-overwrite rule |
+| D2 | Interactive prompt via `input("> ")` | The `> ` prompt is printed to stderr, then `input()` is called with no argument | `input(prompt)` writes to stdout when not a TTY, which would break "answer only on stdout" |
+| D3 | Unspecified | `main` sets `errors="replace"` on stdout/stderr | A non-cp1252 answer on redirected Windows stdout would crash with `UnicodeEncodeError` after a full run |
+| D4 | Existing trace file → exit 1 (checked after the run) | The existence check also runs before the LLM call; every `OSError` from saving (incl. `NotADirectoryError`) → exit 1, message shows only the exception class | Fail fast without a wasted run; no traceback or path echoes on `PermissionError` etc. |
+| D5 | `KeyboardInterrupt` → 130 | Also at the interactive prompt (EOF still ends with 0); prints "Interrupted." to stderr | Consistent exit code in both places |
+| D6 | Unspecified | `httpx` and `httpcore` loggers are held at WARNING | `-v` would log full request URLs with model-chosen query strings |
+| D7 | `llm`/`registry` injected → no settings needed | If only one is injected, `load_settings()` still runs for the other (unchanged) | Deferred (audit F8, low impact; no test uses a half-injected setup) |
+| D8 | Unspecified | Terminal control characters in answers/traces are not stripped | Deferred (audit F9); candidate follow-up |

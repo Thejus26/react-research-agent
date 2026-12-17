@@ -91,3 +91,7 @@ Pagination, filters (date, language, site), image or news search, result caching
 ## Deviations (fill in after implementation)
 | ID | Spec said | What was done | Why |
 |---|---|---|---|
+| D1 | A missing key is caught at startup (S4-T5), not on each call | `make_search_tool` still builds with `api_key=None`; the returned `search` raises `ToolExecutionError("search failed: SEARCH_API_KEY is not set")` before any request | `docs/search-api.md` section 3 says S4-T4 raises a clear error when the key is missing. Startup validation stays in S4-T5, so both hold |
+| D2 | Query cleaned before use | A query that is empty after cleaning (spaces, zero-width or control characters only) raises `ToolExecutionError("search failed: query is empty")` and sends no request | The schema's `minLength: 1` accepts such queries; sending them wastes an API credit and gives an opaque HTTP 400 |
+| D3 | Hits cleaned with `clean_text` | Titles and snippets are also flattened to one line, and hits whose URL has whitespace, control or format characters or is over 2000 characters are skipped | `clean_text` keeps newlines, so an untrusted snippet could forge extra numbered entries. Non-dict items in `results` are skipped instead of failing the whole response |
+| D4 | (not specified) | `make_search_tool` raises `ValueError` when `max_results < 1` | `0` returned a misleading "No results found" and a negative value silently dropped hits |

@@ -70,3 +70,9 @@ Colors, Markdown or HTML output, trace diffing, and loading traces back from JSO
 ## Deviations (fill in after implementation)
 | ID | Spec said | What was done | Why |
 |---|---|---|---|
+| D1 | Empty Thought prints `Thought: (none)` | A final step with an empty thought omits the `Thought:` line; tool steps keep `(none)` | The agent always creates final steps with an empty thought, and the spec's own example shows none. |
+| D2 | Several actions each get their `Observation:` | An action with no observation prints `Observation: (none)`; observations that match no action (including duplicate ids and observations on a final step) print after the pairs | Nothing is silently dropped; pairing is by position, each observation used once. |
+| D3 | Arguments print as `name(key='value', ...)` | Non-object arguments print `name(<non-object>)`; values are capped at 80 chars plus `...`; URL strings (any scheme case, leading space, nested in lists/dicts) lose query, fragment and userinfo (cut at the last `@`); an unparsable http(s) URL prints `<invalid-url>`; tool names and argument keys are flattened to one line | Rendering must never raise or echo credentials. |
+| D4 | Text format shown for single-line text | Continuation lines of question, thought, observation and final answer are indented 4 spaces | Untrusted page text cannot forge a `Step N`, `Final Answer:` or `(stopped...)` line. |
+| D5 | JSON "observations are the full stored text" (arguments not mentioned) | JSON keeps arguments exactly as stored, including URL query strings | Archive fidelity. A saved JSON trace can therefore hold tokens, so the S5-T5 secret scan must cover `docs/traces/*.json`. |
+| D6 | `save_trace` raises `FileExistsError` if the file exists | Also raises `NotADirectoryError` if the parent path is a file; writes UTF-8 with LF newlines on every platform | Stops the CLI misreporting it as an overwrite problem; trace files are byte-identical across platforms. |
