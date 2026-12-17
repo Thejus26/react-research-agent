@@ -1,0 +1,26 @@
+{
+  "query": "largest cities in Kerala",
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "title": "Synthetic Guide to Major Cities in Kerala",
+      "url": "https://example.test/article.html",
+      "content": "Synthetic fixture: Kochi, Kozhikode, and Thiruvananthapuram are listed as major urban centres in Kerala.",
+      "score": 0.95,
+      "raw_content": null
+    },
+    {
+      "title": "Synthetic Kerala Urban Overview",
+      "url": "https://example.test/table.html",
+      "content": "Synthetic fixture: summary table of urban centres in Kerala with made-up figures.",
+      "score": 0.87,
+      "raw_content": null
+    }
+  ],
+  "response_time": 0.0,
+  "usage": {
+    "credits": 1
+  },
+  "request_id": "00000000-0000-0000-0000-000000000001"
+}

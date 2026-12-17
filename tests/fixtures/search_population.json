@@ -1,0 +1,19 @@
+{
+  "query": "population of Kochi",
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "title": "Synthetic Population Note for Kochi",
+      "url": "https://example.test/kochi-pop.html",
+      "content": "Synthetic fixture: Kochi has a made-up test population of 612,000 in this offline fixture.",
+      "score": 0.92,
+      "raw_content": null
+    }
+  ],
+  "response_time": 0.0,
+  "usage": {
+    "credits": 1
+  },
+  "request_id": "00000000-0000-0000-0000-000000000002"
+}
