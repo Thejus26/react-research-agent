@@ -10,7 +10,12 @@ import pytest
 
 from assistant.config import Settings
 from assistant.errors import APIError, LLMTimeoutError, RateLimitError
-from assistant.llm import GroqClient, RetryingLLMClient, build_llm_client
+from assistant.llm import (
+    MAX_RATE_LIMIT_WAIT_SECONDS,
+    GroqClient,
+    RetryingLLMClient,
+    build_llm_client,
+)
 from assistant.models import LLMResponse, Message, ToolRequest, ToolResult, ToolSchema
 from tests.fakes import FakeLLM, make_client
 
@@ -457,7 +462,7 @@ def test_retry_is_logged_with_attempt_and_error_type(caplog: pytest.LogCaptureFi
     fake = FakeLLM([RateLimitError("429 for https://x"), LLMResponse(text="ok")])
     RetryingLLMClient(fake, sleep=lambda _: None).send([Message.user("Hi")])
     messages = [r.getMessage() for r in caplog.records]
-    assert messages == ["llm_retry attempt=1 error=RateLimitError"]
+    assert messages == ["llm_retry attempt=1 error=RateLimitError delay_s=1.0"]
 
 
 def test_failed_request_is_logged_with_duration(caplog: pytest.LogCaptureFixture) -> None:
@@ -474,3 +479,67 @@ def test_failed_request_is_logged_with_duration(caplog: pytest.LogCaptureFixture
 def test_build_llm_client_returns_retrying_client() -> None:
     client = build_llm_client(_settings())
     assert isinstance(client, RetryingLLMClient)
+
+
+@pytest.mark.parametrize(
+    ("header", "expected"),
+    [("12", 12.0), (" 2.5 ", 2.5), ("0", 0.0), ("-3", None), ("soon", None), ("nan", None)],
+)
+def test_429_retry_after_header_is_parsed(header: str, expected: float | None) -> None:
+    http = make_client({("POST", _URL): httpx.Response(429, headers={"retry-after": header})})
+    client = GroqClient(_settings(), client=http)
+    with pytest.raises(RateLimitError) as exc_info:
+        client.send([Message.user("Hi")])
+    assert exc_info.value.retry_after == expected
+
+
+def test_429_without_retry_after_header_has_no_retry_after() -> None:
+    http = make_client({("POST", _URL): httpx.Response(429)})
+    client = GroqClient(_settings(), client=http)
+    with pytest.raises(RateLimitError) as exc_info:
+        client.send([Message.user("Hi")])
+    assert exc_info.value.retry_after is None
+
+
+def test_retrying_client_waits_for_retry_after_on_rate_limit() -> None:
+    delays: list[float] = []
+    fake = FakeLLM(
+        [
+            RateLimitError("429", retry_after=20.0),
+            RateLimitError("429", retry_after=7.0),
+            LLMResponse(text="ok"),
+        ]
+    )
+    client = RetryingLLMClient(fake, max_attempts=3, backoff_seconds=1.0, sleep=delays.append)
+    assert client.send([Message.user("Hi")]).text == "ok"
+    # 20 s asked for; second wait is the larger of the 2 s backoff and the 7 s asked for.
+    assert delays == [20.0, 7.0]
+
+
+def test_retrying_client_keeps_backoff_when_retry_after_is_shorter() -> None:
+    delays: list[float] = []
+    fake = FakeLLM([RateLimitError("429", retry_after=0.5), LLMResponse(text="ok")])
+    RetryingLLMClient(fake, backoff_seconds=3.0, sleep=delays.append).send([Message.user("Hi")])
+    assert delays == [3.0]
+
+
+def test_retrying_client_caps_retry_after() -> None:
+    delays: list[float] = []
+    fake = FakeLLM([RateLimitError("429", retry_after=3600.0), LLMResponse(text="ok")])
+    RetryingLLMClient(fake, sleep=delays.append).send([Message.user("Hi")])
+    assert delays == [MAX_RATE_LIMIT_WAIT_SECONDS]
+
+
+def test_retry_after_is_ignored_for_other_errors() -> None:
+    delays: list[float] = []
+    fake = FakeLLM([LLMTimeoutError("timeout"), LLMResponse(text="ok")])
+    RetryingLLMClient(fake, backoff_seconds=1.0, sleep=delays.append).send([Message.user("Hi")])
+    assert delays == [1.0]
+
+
+def test_retry_log_shows_delay_but_not_header_text(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.WARNING)
+    fake = FakeLLM([RateLimitError("429", retry_after=12.0), LLMResponse(text="ok")])
+    RetryingLLMClient(fake, sleep=lambda _: None).send([Message.user("Hi")])
+    messages = [r.getMessage() for r in caplog.records]
+    assert messages == ["llm_retry attempt=1 error=RateLimitError delay_s=12.0"]

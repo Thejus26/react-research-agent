@@ -39,6 +39,10 @@ class APIError(LLMError):
 class RateLimitError(LLMError):
     """Raised when the LLM API rate limit is exceeded."""
 
+    def __init__(self, message: str, *, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after: float | None = retry_after
+
 
 class LLMTimeoutError(LLMError):
     """Raised when an LLM API request times out."""

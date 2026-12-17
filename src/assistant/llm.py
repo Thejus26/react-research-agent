@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import time
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol
@@ -17,6 +18,9 @@ from assistant.models import LLMResponse, Message, ToolRequest, ToolSchema
 logger = logging.getLogger(__name__)
 
 _GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+# Upper bound on one wait after a 429, so a large Retry-After cannot hang the caller.
+MAX_RATE_LIMIT_WAIT_SECONDS = 60.0
 
 
 class LLMClient(Protocol):
@@ -227,7 +231,10 @@ class GroqClient:
         )
 
         if status_code == 429:
-            raise RateLimitError("Rate limit exceeded")
+            raise RateLimitError(
+                "Rate limit exceeded",
+                retry_after=_parse_retry_after(response.headers.get("retry-after")),
+            )
         if status_code >= 400:
             raise APIError(f"LLM API error: HTTP {status_code}", status_code=status_code)
 
@@ -237,6 +244,19 @@ class GroqClient:
             raise _malformed(status_code) from exc
 
         return _parse_response(data, status_code)
+
+
+def _parse_retry_after(value: str | None) -> float | None:
+    """Return a Retry-After header as seconds, or None if absent or not a non-negative number."""
+    if value is None:
+        return None
+    try:
+        seconds = float(value.strip())
+    except ValueError:
+        return None
+    if not math.isfinite(seconds) or seconds < 0:
+        return None
+    return seconds
 
 
 def _is_retryable(exc: LLMError) -> bool:
@@ -281,8 +301,17 @@ class RetryingLLMClient:
             except LLMError as exc:
                 if not _is_retryable(exc) or attempt + 1 >= self._max_attempts:
                     raise
-                logger.warning("llm_retry attempt=%d error=%s", attempt + 1, type(exc).__name__)
-                self._sleep(self._backoff_seconds * (2**attempt))
+                delay = self._backoff_seconds * (2**attempt)
+                if isinstance(exc, RateLimitError) and exc.retry_after is not None:
+                    # Wait at least as long as the server asks, but never beyond the cap.
+                    delay = min(max(delay, exc.retry_after), MAX_RATE_LIMIT_WAIT_SECONDS)
+                logger.warning(
+                    "llm_retry attempt=%d error=%s delay_s=%.1f",
+                    attempt + 1,
+                    type(exc).__name__,
+                    delay,
+                )
+                self._sleep(delay)
                 attempt += 1
 
 
