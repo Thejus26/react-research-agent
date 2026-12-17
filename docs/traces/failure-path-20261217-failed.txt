@@ -1,0 +1,19 @@
+Question: What is the annual rainfall recorded at the Munnar Ridge Station?
+
+Step 1
+Thought: (none)
+Action: search(query='Munnar Ridge Station annual rainfall')
+Observation: 1. Munnar Climate by Month — Weather Guide & Travel Tips
+       https://www.munnartouristplaces.com/munnar-weather.php
+       # Munnar Weather — Monthly Averages, Best Time to Visit & Packing Tips ## Quick Climate Snapshot Munnar is a high-range hill station in Kerala (elevation ~1500–1700m). Expect cool mornings, frequent mist and heavy monsoon rains between June and September. Winter (Nov–Feb) is popular for clear skies... [truncated, 1080 more characters]
+    2. Munnar in June 2026, 14–22°C — Avoid this ... [shown 500 of 2418 characters]
+
+Step 2
+Thought: (none)
+Action: search(query='"Munnar Ridge" rainfall station')
+Observation: 1. Rainfall intensity characteristics at coastal and high altitude stations in Kerala
+       https://www.ias.ac.in/article/fulltext/jess/116/05/0451-0463
+       # Rainfall intensity characteristics at coastal and high altitude stations in Kerala Cumulative distribution graphs are also plotted and fitted with the Weibull distribution. The fit parameters do not appear to have any consistent pattern. The higher intensities also contributed significantly to tot... [truncated, 696 more characters]
+    2. Munnar ... [shown 500 of 2489 characters]
+
+(stopped: no final answer)
