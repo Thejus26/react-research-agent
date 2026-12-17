@@ -52,3 +52,6 @@ Adding CI (optional and later per `code-build.md`), new features, and cleanup of
 ## Deviations (fill in after implementation)
 | ID | Spec said | What was done | Why |
 |---|---|---|---|
+| D1 | Close the roadmap's open questions | Closed 8 of 10; kept Q5 (legacy task numbers, mapping unconfirmed) and Q10 (optional CI, not added) | They are still undecided, and CI is out of scope for this task |
+| D2 | `code-build.md` `pyproject.toml` snippet "if the real file differs" | Replaced the suggested snippet with the real file (adds `[build-system]`, `[project]`, `ruff format` exclude, `--strict-markers`, `T201` for `cli.py`) | The suggested snippet had drifted (`T20` ignore on `cli.py` does not match the rule ruff reports, `T201`) |
+| D3 | README env vars "names only" | First draft listed `LLM_BASE_URL`, `LLM_MODEL`, `TAVILY_API_KEY`; corrected to `LLM_API_KEY`, `MODEL_NAME`, `SEARCH_API_KEY` plus the optional limits | Found in review: the first names did not exist in `config.py` or `.env.example` |

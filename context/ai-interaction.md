@@ -1,4 +1,4 @@
-# AI Interaction Guidelines: Tool-Calling Assistant (Python)
+# AI Interaction Guidelines: ReAct Research Agent (Python)
 
 ## Communication
 
@@ -35,7 +35,7 @@ This is the standard workflow used for every feature, tool, or bug fix:
 
 - Create a new branch for every feature or fix.
 - Name branches following the pattern:
-  - `feature/[feature-name]` (e.g., `feature/agent-loop`, `feature/calculator-tool`)
+  - `feature/[feature-name]` (e.g., `feature/agent-loop`, `feature/fetch-tool`)
   - `fix/[fix-name]` (e.g., `fix/tool-result-missing-id`, `fix/max-iterations-off-by-one`)
   - `refactor/[module-name]` (e.g., `refactor/tool-registry`)
 - Ask to delete the branch once merged into `main`.
@@ -47,7 +47,7 @@ This is the standard workflow used for every feature, tool, or bug fix:
 
 - Ask before committing (do not auto-commit).
 - Use Conventional Commits format (`feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`).
-  - Example: `feat(tools): add calculator tool with ast-based evaluator`
+  - Example: `feat(tools): add fetch tool with SSRF url guard`
   - Example: `fix(agent): append tool result before next model call`
   - Example: `test(agent): cover max-iterations guard`
 - Keep commits atomic and focused (one logical change per commit).

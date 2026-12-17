@@ -51,7 +51,7 @@ Suggested starting contents:
 | `.env.example` | `LLM_API_KEY=your-key-here`, `MODEL_NAME=your-model-name`, and `SEARCH_API_KEY=your-search-key-here` (omit if the chosen search API needs no key), plus optional overrides for limits such as `MAX_ITERATIONS`. Names are provider-neutral; see `specs/config-loading.md`. |
 | `.gitignore` | `.venv/`, `.env`, `__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, `.mypy_cache/`, `graphify-out/` |
 
-The search API is an open question in `project-overview.md`. Until it is chosen, `tools/search.py` and `SEARCH_API_KEY` are placeholders. Record the decision in the feature spec and in `.env.example`.
+The search API is Tavily (decided in S2-T4, see `docs/search-api.md`), so `SEARCH_API_KEY` is a Tavily key and is required for live search. Offline tests do not need it.
 
 ---
 
@@ -67,7 +67,7 @@ The search API is an open question in `project-overview.md`. Until it is chosen,
 | **Format check** | `.\.venv\Scripts\python.exe -m ruff format --check .` |
 | **Type check** | `.\.venv\Scripts\python.exe -m mypy src` |
 | **Run the research agent** | `.\.venv\Scripts\python.exe -m assistant` |
-| **Run with the reasoning trace** | `.\.venv\Scripts\python.exe -m assistant --trace` (flag added with the trace feature) |
+| **Run with the reasoning trace** | `.\.venv\Scripts\python.exe -m assistant --trace` (also `--save-trace <path>` to write the trace to a file, and `-v` / `-vv` for logging) |
 | **Live smoke test** (real LLM, search and web; opt-in) | `.\.venv\Scripts\python.exe -m pytest -q -m live` |
 | **Add a dependency** | install it with `.\.venv\Scripts\python.exe -m pip install <pkg>`, then pin it in the right requirements file |
 
@@ -89,19 +89,35 @@ Two further checks are done by hand, before a feature that touches the loop or t
 - **Trace review**: run at least one multi-hop question from `docs/questions.md` (live, opt-in) and read the trace. Check that each step has a Thought, an Action and an Observation, and that the run ends by answer or by the step limit. Save good and bad traces under `docs/traces/`.
 - **Notes**: add what failed and what you learned to `README.md` (this is a project deliverable).
 
-Suggested `pyproject.toml` tool settings (create when the code exists):
+The real `pyproject.toml` (this is what is in the repo; `pip install -e .` uses the `[build-system]` and `[project]` tables):
 
 ```toml
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "react-research-agent"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+
+[tool.ruff.format]
+# ruff 0.17 also formats Python code blocks inside Markdown; keep the spec docs as written.
+exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "T20"]   # T20 flags print(); S flags eval/exec/shell=True
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]       # assert, and fake keys in tests
-"src/assistant/cli.py" = ["T20"]            # only cli.py may print
+"src/assistant/cli.py" = ["T201"]           # only cli.py may print
 
 [tool.mypy]
 python_version = "3.10"
@@ -110,8 +126,10 @@ strict = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-markers = ["live: calls a real LLM, search API or website (skipped by default)"]
-addopts = "-m 'not live'"
+addopts = "-m 'not live' --strict-markers"
+markers = [
+    "live: marks tests that call a real LLM or network (deselected by default)",
+]
 ```
 
 Add `"tests/**" = [..., "S104"]` or similar ignores only when a test genuinely needs them (for example a hostile-URL test string such as `http://0.0.0.0`), and keep the ignore as narrow as possible.

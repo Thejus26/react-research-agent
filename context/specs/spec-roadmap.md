@@ -535,16 +535,10 @@ Ordering rules: setup, errors, config and types (Sprint 1) come before anything 
 
 ### Open questions (gaps in the context files)
 
-2. **How to limit page content passed to the model?** Also in `project-overview.md`. The plan uses three caps (`MAX_FETCH_BYTES`, the fetch character cap, `MAX_OBSERVATION_CHARS`), but the values are not specified and need tuning in S3-T4, S4-T3 and S5-T5.
-3. **Which LLM provider and model?** `code-build.md` and `llm.py` are provider-neutral and no file chooses one. S2-T1 needs the choice and its tool-use format.
-4. **Reuse of the project 01 loop.** `project-overview.md` says "reusing the loop from project 01", and `01-tool-calling-assistant` is not in this repo. Decide whether to copy its code (faster, but check it against the invariants here) or to rebuild it from the specs (what this roadmap assumes). If copied, S3-T1 to S3-T3 shrink to review and test tasks.
+Closed in S5-T6 and removed from this list: page-content limits (three caps, see `project-overview.md`), provider and model (Groq, `openai/gpt-oss-120b`), the project 01 loop (rebuilt here), `specs/config-loading.md` (exists), trace shape (returned as the trace, printed with `--trace`), Thought source (prompt only; live runs showed it is often empty), question count (3, in `docs/questions.md`) and the stale `ai-interaction.md` wording.
+
 5. **Legacy task numbers.** `agent-loop-core.md` uses `Phase.Task` numbers (2.1, 4.1, 4.2, 4.3, 5.1, 6.2), and `code-build.md` mentions `specs/config-loading.md`. Only 4.1 to 4.3 and 6.2 map clearly to tasks here; 2.1 and 5.1 are inferred. Confirm the mapping or renumber the old spec to `S{sprint}-T{task}`.
-6. **Missing spec files.** `specs/config-loading.md` is referenced but does not exist (created in S1-T3). No spec exists yet for tasks other than S3-T1.
-7. **Trace shape and API.** The context says the loop "logs its reasoning trace" but not whether the trace is returned to the caller. The plan exposes it as `agent.trace` and prints it with `--trace`. Confirm.
-8. **Thought source.** With a tool-calling API, a "Thought" is the text the model writes beside a tool request. Some models return no such text, which gives steps with an empty Thought. Decide whether to ask for it in the prompt only (assumed) or to add a dedicated field.
-9. **How many multi-hop questions, and what counts as passing?** "A small set" is not defined. The plan assumes at least 3, with pass criteria defined in S5-T4.
 10. **Optional CI.** `code-build.md` says CI is optional and later. It is not in this roadmap. Add a task only if wanted.
-11. **Stale project 01 wording.** `ai-interaction.md` still has the "Tool-Calling Assistant" title and calculator examples, and says "Never include AI attribution watermarks in commit messages". It should be aligned with this project.
 
 ### Risks
 

@@ -71,6 +71,7 @@ Principles:
 │       ├── cli.py            # entry point; the only module that prints
 │       ├── agent.py          # the ReAct loop
 │       ├── llm.py            # LLMClient interface + the real provider client
+│       ├── logtext.py        # log-safe text sanitization (single-line, bounded)
 │       ├── config.py         # env loading, MAX_ITERATIONS, MODEL_NAME, timeouts, size caps
 │       ├── errors.py         # AssistantError hierarchy
 │       ├── models.py         # shared data types: Message, ToolRequest, ToolResult, ToolSchema, LLMResponse, TraceStep
@@ -87,8 +88,17 @@ Principles:
 │   ├── __init__.py
 │   ├── conftest.py           # shared fixtures
 │   ├── fakes.py              # FakeLLM, response builders, httpx.MockTransport helpers, assert_history_valid
-│   ├── test_agent_*.py       # core, dispatch, guards, trace (one file per loop concern)
+│   ├── test_agent_*.py       # core, dispatch, guards, prompt, research, trace, truncation (one file per loop concern)
+│   ├── test_cli.py
+│   ├── test_config.py
+│   ├── test_default_registry.py
+│   ├── test_errors.py
+│   ├── test_fakes.py         # tests of the fakes themselves
+│   ├── test_live_llm.py      # @pytest.mark.live smoke test, deselected by default
 │   ├── test_llm_client.py
+│   ├── test_logging.py
+│   ├── test_models.py
+│   ├── test_package.py
 │   ├── test_registry.py
 │   ├── test_text.py
 │   ├── test_html.py
@@ -117,6 +127,7 @@ Only create a file when a feature needs it. This tree is the target, not a check
 | `cli.py` | Read the user's question, call the agent, print the answer (and the trace on request), configure logging, wire everything together, map errors to exit codes | `agent`, `llm` (`build_llm_client`), `tools` (`build_default_registry` only), `trace`, `config`, `errors` | individual tool modules |
 | `agent.py` | Keep the message history, call the LLM, dispatch tool requests, record a `TraceStep` per iteration, enforce `max_iterations`, stop on a final answer, truncate observations | `llm` (the `LLMClient` protocol), `models`, `tools.registry`, `config`, `errors` | `cli`, `trace`, individual tool modules |
 | `llm.py` | The `LLMClient` protocol, the real provider client and the retry wrapper: build the request, send it, parse the reply, apply timeouts | `models`, `config`, `errors` | `agent`, `tools` |
+| `logtext.py` | Sanitize untrusted strings for single-line, bounded logging | stdlib | `agent`, `llm`, `tools`, `cli` |
 | `models.py` | Shared data types (`Message`, `ToolRequest`, `ToolResult`, `ToolSchema`, `LLMResponse`, `TraceStep`) | stdlib | everything else in the package |
 | `trace.py` | Turn a sequence of `TraceStep` into readable text or JSON (Thought / Action / Observation), and save it to a file | `models`, stdlib | `agent`, `llm`, `tools`, `cli` |
 | `tools/registry.py` | Hold tool schemas and functions, look up by name, validate arguments, run the tool, convert failures to `ToolError` | `models`, `errors` | `agent`, `llm`, individual tool modules |

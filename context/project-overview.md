@@ -1,7 +1,7 @@
 # Project Overview: 02. ReAct-style research agent
 
 - **Level:** Beginner
-- **Status:** Not started
+- **Status:** Complete
 - **Part of:** Agentic AI Learning Projects (see `../../README.md`)
 
 ## Purpose
@@ -39,4 +39,4 @@ Give the agent search and fetch tools and have it answer questions that need sev
 
 ## Open questions
 - Which search API to use? **Resolved (S2-T4):** Tavily Search API (`docs/search-api.md`).
-- How to limit page content passed back to the model?
+- How to limit page content passed back to the model? **Resolved:** `MAX_PAGE_CHARS` (6000), `MAX_OBSERVATION_CHARS` (8000), and `MAX_FETCH_BYTES` (1_000_000) in `src/assistant/config.py`; live runs showed these caps were not the bottleneck.
