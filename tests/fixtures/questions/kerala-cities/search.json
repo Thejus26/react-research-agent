@@ -1,0 +1,19 @@
+{
+  "query": "largest cities in Kerala",
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "title": "Synthetic Kerala Urban Centres Overview",
+      "url": "https://example.test/kerala/overview.html",
+      "content": "Synthetic fixture: overview of the three largest cities in Kerala.",
+      "score": 0.95,
+      "raw_content": null
+    }
+  ],
+  "response_time": 0.0,
+  "usage": {
+    "credits": 1
+  },
+  "request_id": "00000000-0000-0000-0000-000000000101"
+}

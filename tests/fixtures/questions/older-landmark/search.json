@@ -1,0 +1,26 @@
+{
+  "query": "Valiyathura Pier Beypore Lighthouse construction year",
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "title": "Valiyathura Pier Heritage Note",
+      "url": "https://example.test/landmarks/valiyathura.html",
+      "content": "Synthetic fixture: construction details for Valiyathura Pier.",
+      "score": 0.94,
+      "raw_content": null
+    },
+    {
+      "title": "Beypore Lighthouse Heritage Note",
+      "url": "https://example.test/landmarks/beypore.html",
+      "content": "Synthetic fixture: construction details for Beypore Lighthouse.",
+      "score": 0.92,
+      "raw_content": null
+    }
+  ],
+  "response_time": 0.0,
+  "usage": {
+    "credits": 1
+  },
+  "request_id": "00000000-0000-0000-0000-000000000201"
+}

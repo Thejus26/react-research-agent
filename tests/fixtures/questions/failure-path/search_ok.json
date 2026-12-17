@@ -1,0 +1,19 @@
+{
+  "query": "Munnar Ridge weather station rainfall",
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "title": "Munnar Ridge Station Weather Summary",
+      "url": "https://example.test/weather/munnar_station.html",
+      "content": "Synthetic fixture: annual rainfall record for Munnar Ridge Station.",
+      "score": 0.91,
+      "raw_content": null
+    }
+  ],
+  "response_time": 0.0,
+  "usage": {
+    "credits": 1
+  },
+  "request_id": "00000000-0000-0000-0000-000000000302"
+}
