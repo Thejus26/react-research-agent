@@ -163,7 +163,12 @@ def make_transport(routes: Mapping[tuple[str, str], Route]) -> httpx.MockTranspo
 
         if callable(route):
             return route(req)
-        return route
+        raw = route.content if hasattr(route, "_content") else route.read()
+        return httpx.Response(
+            status_code=route.status_code,
+            headers=route.headers,
+            stream=httpx.ByteStream(raw),
+        )
 
     return httpx.MockTransport(handler)
 
